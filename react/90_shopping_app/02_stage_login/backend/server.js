@@ -4,6 +4,7 @@ const bcrypt = require("bcrypt");
 const crypto = require("crypto");
 const userModel = require("./models/user");
 const sessionModel = require("./models/session");
+const shoppingRoute = require("./routes/shoppingroute");
 
 const app = express();
 
@@ -145,6 +146,8 @@ app.post("/logout", function(req,res) {
 	})
 	
 })
+
+app.use("/api",isUserLogged,shoppingRoute);
 
 app.listen(3000);
 

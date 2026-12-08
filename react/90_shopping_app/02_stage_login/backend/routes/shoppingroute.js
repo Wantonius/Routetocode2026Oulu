@@ -1,13 +1,11 @@
 const express = require("express");
+const itemModel = require("../models/item");
 
 const router = express.Router();
 
-//DATABASE
-
-let database = [];
-let id = 100;
 
 //item
+//userAgent		String
 //type 			String
 //count			Number
 //price			Number
@@ -19,41 +17,64 @@ let id = 100;
 //delete	/api/shopping/:id	remove item with :id
 //PUT		/api/shopping/:id	edit item with :id
 
-app.get("/api/shopping",function(req,res) {
-	return res.status(200).json(database);
+router.get("/shopping",function(req,res) {
+	itemModel.find({"user":req.session.user}).then(function(items) {
+		return res.status(200).json(items);
+	}).catch(function(err) {
+		console.log(err);
+		return res.status(500).json({"message":"Internal server error"})
+	})
 })
 
-app.post("/api/shopping",function(req,res) {
+router.post("/shopping",function(req,res) {
+	if(!req.body) {
+		return res.status(400).json({"message":"Bad request"})
+	}
+	if(!req.body.type) {
+		return res.status(400).json({"message":"Bad request"})
+	}
+	const item = new itemModel({
+		type:req.body.type,
+		count:req.body.count,
+		price:req.body.price,
+		user:req.session.user
+	})
+	item.save().then(function(item){
+		return res.status(201).json(item);
+	}).catch(function(err) {
+		console.log(err);
+		return res.status(500).json({"message":"Internal server error"})
+	})
+})
+
+router.delete("/shopping/:id",function(req,res) {
+	itemModel.deleteOne({"_id":req.params.id,"user":req.session.user}).then(function() {
+		return res.status(200).json({"message":"Success"});
+	}).catch(function(err) {
+		console.log(err);
+		return res.status(500).json({"message":"Internal server error"})
+	})
+})
+
+router.put("/shopping/:id", function(req,res) {
+	if(!req.body) {
+		return res.status(400).json({"message":"Bad request"})
+	}
+	if(!req.body.type) {
+		return res.status(400).json({"message":"Bad request"})
+	}
 	const item = {
-		"type":req.body.type,
-		"count":req.body.count,
-		"price":req.body.price,
-		"id":id
+		user:req.session.user,
+		type:req.body.type,
+		count:req.body.count,
+		price:req.body.price
 	}
-	id++;
-	database.push(item);
-	return res.status(201).json(item);
+	itemModel.replaceOne({"_id":req.params.id,"user":req.session.user},item).then(function() {
+		return res.status(200).json({"message":"Success"})
+	}).catch(function(err) {
+		console.log(err);
+		return res.status(500).json({"message":"Internal server error"})
+	})
 })
 
-app.delete("/api/shopping/:id",function(req,res) {
-	const tempId = parseInt(req.params.id);
-	database = database.filter(item => item.id !== tempId);
-	return res.status(200).json({"message":"Success"});
-})
-
-app.put("/api/shopping/:id", function(req,res) {
-	const tempId = parseInt(req.params.id);
-	const item = {
-		"type":req.body.type,
-		"count":req.body.count,
-		"price":req.body.price,
-		"id":tempId
-	}
-	for(let i=0;i<database.length;i++) {
-		if(tempId === database[i].id) {
-			database.splice(i,1,item);
-			return res.status(200).json({"message":"Success"})
-		}
-	}
-	return res.status(404).json({"message":"Not found"});
-})
+module.exports = router;
