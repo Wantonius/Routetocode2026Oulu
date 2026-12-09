@@ -1,13 +1,24 @@
 import {useState,useEffect} from 'react';
 import ShoppingItem from '../models/ShoppingItem';
+import User from '../models/User';
+
 
 interface State {
 	list:ShoppingItem[];
+	isLogged:boolean;
+	token:string;
+	error:string;
+	loading:boolean;
+	user:string;
 }
 
 interface UrlRequest {
 	request:Request;
 	action:string;
+}
+
+interface Token {
+	token:string
 }
 
 const useAction = ():{state:State,
@@ -16,7 +27,12 @@ const useAction = ():{state:State,
 					  edit:(item:ShoppingItem) => void} => {
 
 	const [state,setState] = useState<State>({
-		list:[]
+		list:[],
+		isLogged:false,
+		error:"",
+		token:"",
+		loading:false,
+		user:""
 	})	
 	
 	const [urlRequest,setUrlRequest] = useState<UrlRequest>({
@@ -24,8 +40,66 @@ const useAction = ():{state:State,
 		action: ""
 	})
 	
+	//HELPER FUNCTIONS
+	
+	const saveToStorage = (state:State) => {
+		sessionStorage.setItem("state",JSON.stringify(state));
+	}
+	
+	const setLoading = (loading:boolean) => {
+		setState((state) => {
+			return {
+				...state,
+				loading:loading,
+				error:""
+			}
+		})
+	}
+	
+	const setError = (error:string) => {
+		setState((state) => {
+			const tempState:State = {
+				...state,
+				error:error
+			}
+			saveToStorage(tempState);
+			return tempState;
+		})
+	}
+	
+	const setUser = (user:string) => {
+		setState((state) => {
+			const tempState:State = {
+				...state,
+				user:user
+			}
+			saveToStorage(tempState);
+			return tempState;
+		})
+	}
+	
+	const clearState = (error:string) => {
+		const tempState:State = {
+			list:[],
+			isLogged:false,
+			loading:false,
+			error:error,
+			user:"",
+			token:""
+		}
+		saveToStorage(tempState);
+		setState(tempState);
+	}
+	
 	useEffect(() => {
-		getList();
+		const temp = sessionStorage.getItem("state");
+		if(temp) {
+			const state:State = JSON.parse(temp);
+			setState(state);
+			if(state.isLogged) {
+				getList(state.token);
+			}
+		}
 	},[]);
 
 	useEffect(() => {
@@ -72,9 +146,13 @@ const useAction = ():{state:State,
 
 	//SHOPPING API
 	
-	const getList = () => {
+	const getList = (token:string) => {
 		setUrlRequest({
-			request:new Request("/api/shopping"),
+			request:new Request("/api/shopping",{
+				"headers":{
+					"token":token
+				}
+			}),
 			action:"getlist"
 		})
 	}
@@ -84,7 +162,8 @@ const useAction = ():{state:State,
 			request: new Request("/api/shopping",{
 				method:"POST",
 				headers:{
-					"Content-Type":"application/json"
+					"Content-Type":"application/json",
+					"token":state.token
 				},
 				body:JSON.stringify(item)
 			}),
@@ -92,10 +171,13 @@ const useAction = ():{state:State,
 		})
 	}
 	
-	const remove = (id:number) => {
+	const remove = (id:string) => {
 		setUrlRequest({
 			request: new Request("/api/shopping/"+id,{
-				method:"DELETE"
+				method:"DELETE",
+				headers:{
+					"token":state.token
+				}
 			}),
 			action:"removeitem"
 		})
@@ -106,7 +188,8 @@ const useAction = ():{state:State,
 			request:new Request("/api/shopping/"+item.id,{
 				method:"PUT",
 				headers:{
-					"Content-Type":"application/json"
+					"Content-Type":"application/json",
+					"token":state.token
 				},
 				body:JSON.stringify(item)
 			}),
