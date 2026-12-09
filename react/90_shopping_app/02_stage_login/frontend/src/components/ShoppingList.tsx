@@ -11,7 +11,7 @@ interface State {
 
 interface Props {
 	list:ShoppingItem[];
-	remove(id:number):void;
+	remove(id:string):void;
 	edit(item:ShoppingItem):void;
 }
 
@@ -50,7 +50,7 @@ const ShoppingList = (props:Props) => {
 		}
 	}
 	
-	const remove = (id:number) => {
+	const remove = (id:string) => {
 		props.remove(id);
 		changeMode("cancel",0);
 	}
