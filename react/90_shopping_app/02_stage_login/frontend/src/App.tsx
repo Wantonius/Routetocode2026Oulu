@@ -8,12 +8,12 @@ function App() {
   
 	const {state,add,remove,edit,register,login,logout,setError} = useAction()
 	
-	let messageArea = <h4 style={{"height":"20px"}}></h4>
+	let messageArea = <h4 style={{"height":"20px","textAlign":"center"}}></h4>
 	if(state.loading) {
-		messageArea = <h4 style={{"height":"20px"}}>Loading ...</h4>
+		messageArea = <h4 style={{"height":"20px","textAlign":"center"}}>Loading ...</h4>
 	}
 	if(state.error) {
-		messageArea = <h4 style={{"height":"20px"}}>{state.error}</h4>
+		messageArea = <h4 style={{"height":"20px","textAlign":"center"}}>{state.error}</h4>
 	}
 	if(state.isLogged) {
 		return (

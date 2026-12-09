@@ -26,6 +26,9 @@ const createToken = () => {
 	return token.toString("hex");
 }
 
+mongoose.set("toJSON",{"virtuals":true})
+
+
 const isUserLogged = (req,res,next) => {
 	if(!req.headers.token) {
 		return res.status(403).json({"message":"Forbidden"});

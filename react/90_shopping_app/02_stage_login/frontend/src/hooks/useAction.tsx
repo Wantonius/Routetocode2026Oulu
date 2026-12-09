@@ -23,7 +23,7 @@ interface Token {
 
 const useAction = ():{state:State,
 					  add:(item:ShoppingItem) => void,
-					  remove:(id:number) => void,
+					  remove:(id:string) => void,
 					  edit:(item:ShoppingItem) => void,
 					  register:(user:User) => void,
 					  login:(user:User) => void,
